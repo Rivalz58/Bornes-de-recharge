@@ -9,6 +9,7 @@ const stationBodySchema = z
     city: z.string().trim().min(1).max(120).openapi({ example: 'Paris' }),
     connectorType: connectorTypeSchema,
     powerKw: z.number().positive().max(1000).openapi({ example: 22 }),
+    maxDurationMinutes: z.number().int().min(1).max(1440).openapi({ example: 120 }),
     inService: z.boolean().default(true),
   })
   .strict();
@@ -40,6 +41,7 @@ export const stationSchema = z
     city: z.string(),
     connectorType: connectorTypeSchema,
     powerKw: z.number(),
+    maxDurationMinutes: z.number().int(),
     inService: z.boolean(),
     createdAt: dateOutputSchema,
   })

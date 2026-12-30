@@ -23,6 +23,13 @@ export class ConflictError extends AppError {
   }
 }
 
+/** Demande bien formée, mais incompatible avec une propriété de la borne. */
+export class UnprocessableError extends AppError {
+  constructor(message: string) {
+    super(422, 'UNPROCESSABLE', message);
+  }
+}
+
 export function notFoundHandler(req: Request, _res: Response, next: NextFunction): void {
   next(new NotFoundError(`Route inconnue : ${req.method} ${req.path}`));
 }

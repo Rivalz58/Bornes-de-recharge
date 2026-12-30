@@ -115,6 +115,8 @@ const paths: RouteConfig[] = [
       201: json('Réservation créée', reservationSchema),
       400: invalid,
       404: stationNotFound,
+      409: error('Le créneau chevauche une réservation confirmée de la borne'),
+      422: error('Connecteur incompatible avec la borne, ou durée supérieure à son maximum'),
       500: internal,
     },
   },
