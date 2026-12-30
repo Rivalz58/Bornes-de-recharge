@@ -9,6 +9,7 @@ La référence détaillée est servie par l'API sur `/docs` et `/openapi.json`. 
 | `POST /stations` | Créer une borne | 201, 400, 409 |
 | `PATCH /stations/:id` | Modifier partiellement une borne | 200, 400, 404, 409 |
 | `GET /stations/:id/reservations?from&to` | Réservations commençant dans `[from, to[`, triées | 200, 400, 404 |
+| `GET /stations/:id/availability?from&to` | Dire si la borne est libre sur `[from, to[`, avec les réservations confirmées qui la bloquent | 200, 400, 404 |
 | `POST /stations/:id/reservations` | Réserver une borne | 201, 400, 404, 409, 422 |
 | `GET /reservations?stationId&status&limit&offset` | Vue globale paginée, `limit` de 1 à 100 (20 par défaut), `offset` ≥ 0 | 200, 400 |
 | `GET /reservations/:id` | Lire une réservation | 200, 400, 404 |
@@ -33,7 +34,7 @@ Elles sont vérifiées dans cet ordre, après la validation du corps (400) :
   "error": {
     "code": "VALIDATION_ERROR",
     "message": "Requête invalide",
-    "issues": [{ "path": ["end"], "message": "start doit être strictement antérieur à end", "code": "custom" }]
+    "issues": [{ "path": ["end"], "message": "La fin doit être après le début", "code": "custom" }]
   }
 }
 ```

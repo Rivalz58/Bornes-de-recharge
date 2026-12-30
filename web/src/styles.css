@@ -1,0 +1,165 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: #1c2b28;
+  background: #f5f7f6;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  padding: 1rem max(1rem, calc(50% - 28rem));
+  background: #fff;
+  border-bottom: 1px solid #d5dedb;
+}
+
+nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
+nav a.active {
+  font-weight: 600;
+}
+
+a {
+  color: #0b6b57;
+}
+
+main {
+  width: min(56rem, calc(100% - 2rem));
+  margin: 2rem auto;
+}
+
+h1,
+h2 {
+  line-height: 1.2;
+}
+
+section {
+  margin-top: 2rem;
+}
+
+label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #a9b8b3;
+  border-radius: 6px;
+}
+
+button {
+  color: #fff;
+  background: #0b6b57;
+  border-color: #0b6b57;
+  cursor: pointer;
+}
+
+button.secondary {
+  color: #0b6b57;
+  background: #fff;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.fields input,
+.fields select {
+  width: 100%;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.cards a {
+  display: grid;
+  gap: 0.25rem;
+  height: 100%;
+  padding: 1rem;
+  color: inherit;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid #d5dedb;
+  border-radius: 8px;
+}
+
+.cards a:hover {
+  border-color: #0b6b57;
+}
+
+.tag {
+  justify-self: start;
+  width: fit-content;
+  padding: 0 0.5rem;
+  font-size: 0.85rem;
+  background: #f3e3c3;
+  border-radius: 4px;
+}
+
+.message {
+  padding: 0.75rem 1rem;
+  background: #e8eeec;
+  border-radius: 6px;
+}
+
+.message ul {
+  margin: 0;
+}
+
+.success {
+  background: #d3eedd;
+}
+
+.warning {
+  background: #f8e8c8;
+}
+
+.error {
+  background: #f8d9d5;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+th,
+td {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid #d5dedb;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}

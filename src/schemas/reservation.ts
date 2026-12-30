@@ -5,17 +5,21 @@ const reservationStatusSchema = z.enum(['confirmed', 'cancelled']);
 
 export const createReservationSchema = z
   .object({
-    driverName: z.string().trim().min(1).max(120).openapi({ example: 'Alice Martin' }),
-    vehiclePlate: z.string().trim().min(1).max(20).openapi({ example: 'AA-123-AA' }),
+    driverName: z.string().trim().min(1, 'Champ obligatoire').max(120, '120 caractères au maximum').openapi({ example: 'Alice Martin' }),
+    vehiclePlate: z.string().trim().min(1, 'Champ obligatoire').max(20, '20 caractères au maximum').openapi({ example: 'AA-123-AA' }),
     vehicleConnectorType: connectorTypeSchema,
-    requestedEnergyKwh: z.number().positive().max(500).openapi({ example: 30 }),
+    requestedEnergyKwh: z
+      .number()
+      .positive('Doit être supérieure à 0')
+      .max(500, '500 kWh au maximum')
+      .openapi({ example: 30 }),
     start: dateInputSchema,
     end: dateInputSchema,
   })
   .strict()
   .refine((body) => body.start < body.end, {
     path: ['end'],
-    message: 'start doit être strictement antérieur à end',
+    message: 'La fin doit être après le début',
   })
   .openapi('CreateReservation');
 
@@ -42,6 +46,13 @@ export const reservationSchema = z
   })
   .openapi('Reservation');
 
+export const availabilitySchema = z
+  .object({
+    available: z.boolean(),
+    conflicts: z.array(reservationSchema),
+  })
+  .openapi('Availability');
+
 export const reservationPageSchema = z
   .object({
     items: z.array(reservationSchema),
@@ -54,4 +65,5 @@ export const reservationPageSchema = z
 export type CreateReservation = z.output<typeof createReservationSchema>;
 export type ReservationQuery = z.output<typeof reservationQuerySchema>;
 export type Reservation = z.output<typeof reservationSchema>;
+export type Availability = z.output<typeof availabilitySchema>;
 export type ReservationPage = z.output<typeof reservationPageSchema>;
