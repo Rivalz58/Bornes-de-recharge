@@ -11,6 +11,7 @@ export interface StationDoc {
   city: string;
   connectorType: ConnectorType;
   powerKw: number;
+  maxDurationMinutes: number;
   inService: boolean;
   createdAt: Date;
 }
