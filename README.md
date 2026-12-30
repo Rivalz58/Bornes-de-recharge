@@ -6,8 +6,8 @@ API REST de réservation de bornes de recharge pour véhicules électriques : No
 
 - Docker avec Docker Compose v2
 - Git
-- Port 3000 libre (modifiable avec `PORT` dans `.env`)
-- Node.js 22 uniquement pour développer hors conteneur
+- Ports 3000 (modifiable avec `PORT` dans `.env`) et 27017 libres
+- Node.js 22.12 ou plus récent, pour lancer les tests ou développer hors conteneur
 
 ## Commandes
 
@@ -27,6 +27,24 @@ Une fois lancée, l'API répond sur <http://localhost:3000> :
 
 Le script de démonstration est relançable : il vide les deux collections puis réinsère 4 bornes et 10 réservations. Il cible la base `bornes`, la valeur de `MONGO_DB` dans `.env.example`.
 
+## Tests
+
+MongoDB doit tourner, l'API n'est pas nécessaire :
+
+```bash
+docker compose up -d mongo
+npm ci
+npm test
+```
+
+| Fichier | Niveau | Ce qui est couvert |
+|---|---|---|
+| `test/reservation-schema.test.ts` | Unitaire | Le schéma Zod : réservation valide, fin avant ou égale au début, valeurs hors domaine |
+| `test/reservations.test.ts` | Intégration, service et MongoDB | Chevauchement partiel, inclus, englobant et identique, bord à bord, créneau libéré par une annulation, autre borne, borne inconnue ; pour chaque contrainte, les cas acceptés, refusés et à la limite |
+| `test/http.test.ts` | Intégration, de la requête HTTP à MongoDB | Les statuts 201, 400, 404, 409 et 422 et le corps des erreurs |
+
+Les tests utilisent une base à part, `bornes-test`, vidée avant chaque test : les données de démonstration ne sont pas touchées. `npm run check` vérifie les types du code et des tests.
+
 ## Architecture
 
 ```text
@@ -41,6 +59,7 @@ src/
   db/           connexion, types des documents, index
   schemas/      schémas Zod des entrées et des réponses
 scripts/seed.js données de démonstration
+test/           tests unitaires et d'intégration
 ```
 
 ## Modèle de données
@@ -128,4 +147,3 @@ Ils sont créés au démarrage de l'API, dans `src/db/client.ts`.
 - Un identifiant au format invalide renvoie 400 ; un identifiant valide mais inconnu renvoie 404.
 - `GET /stats/usage` n'inclut pas les bornes sans réservation confirmée.
 - Pas de suppression de borne ni de purge des réservations annulées.
-- Pas de tests automatisés : ils arrivent au sprint 2.
