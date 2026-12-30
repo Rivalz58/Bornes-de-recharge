@@ -54,6 +54,11 @@ describe('chevauchement', () => {
     ).resolves.toMatchObject({ status: 'confirmed' });
   });
 
+  it('refuse d’annuler deux fois la même réservation', async () => {
+    await cancelReservation(existingId);
+    await expect(cancelReservation(existingId)).rejects.toThrow(ConflictError);
+  });
+
   it('annonce une période occupée, avec la réservation qui la bloque', async () => {
     await expect(getAvailability(stationId, { from: at('10:00'), to: at('12:00') })).resolves.toMatchObject({
       available: false,
