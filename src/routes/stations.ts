@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { idParamsSchema, periodQuerySchema } from '../schemas/common';
 import { createReservationSchema } from '../schemas/reservation';
 import { createStationSchema, stationQuerySchema, updateStationSchema } from '../schemas/station';
-import { createReservation, listStationReservations } from '../services/reservations';
+import { createReservation, getAvailability, listStationReservations } from '../services/reservations';
 import { createStation, getStation, listStations, updateStation } from '../services/stations';
 
 export const stationsRouter = Router();
@@ -32,6 +32,12 @@ stationsRouter.get('/:id/reservations', async (req, res) => {
   const { id } = idParamsSchema.parse(req.params);
   const period = periodQuerySchema.parse(req.query);
   res.json(await listStationReservations(id, period));
+});
+
+stationsRouter.get('/:id/availability', async (req, res) => {
+  const { id } = idParamsSchema.parse(req.params);
+  const period = periodQuerySchema.parse(req.query);
+  res.json(await getAvailability(id, period));
 });
 
 stationsRouter.post('/:id/reservations', async (req, res) => {

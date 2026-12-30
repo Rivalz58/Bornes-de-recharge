@@ -6,6 +6,7 @@ import {
 import type { ZodTypeAny } from 'zod';
 import { errorResponseSchema, idParamsSchema, periodQueryBaseSchema } from './schemas/common';
 import {
+  availabilitySchema,
   createReservationSchema,
   reservationPageSchema,
   reservationQuerySchema,
@@ -100,6 +101,19 @@ const paths: RouteConfig[] = [
     request: { params: idParamsSchema, query: periodQueryBaseSchema },
     responses: {
       200: json('Les réservations, annulées comprises', z.array(reservationSchema)),
+      400: invalid,
+      404: stationNotFound,
+      500: internal,
+    },
+  },
+  {
+    method: 'get',
+    path: '/stations/{id}/availability',
+    tags: ['Réservations'],
+    summary: 'Dire si une borne est libre sur une période',
+    request: { params: idParamsSchema, query: periodQueryBaseSchema },
+    responses: {
+      200: json('La disponibilité, et les réservations confirmées qui bloquent la période', availabilitySchema),
       400: invalid,
       404: stationNotFound,
       500: internal,

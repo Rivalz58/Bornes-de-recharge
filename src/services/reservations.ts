@@ -2,6 +2,7 @@ import { ObjectId, type Filter, type WithId } from 'mongodb';
 import { reservations, type ReservationDoc } from '../db/client';
 import { ConflictError, NotFoundError, UnprocessableError } from '../errors';
 import type {
+  Availability,
   CreateReservation,
   Reservation,
   ReservationPage,
@@ -63,18 +64,35 @@ function checkDuration(station: Station, body: CreateReservation): void {
  * Deux créneaux se chevauchent si chacun commence avant que l'autre finisse.
  * $lt et $gt sont stricts : deux réservations bord à bord sont acceptées.
  */
-async function checkOverlap(stationId: ObjectId, body: CreateReservation): Promise<void> {
-  const conflict = await reservations.findOne({
-    stationId,
+function overlapFilter(stationId: string, start: Date, end: Date): Filter<ReservationDoc> {
+  return {
+    stationId: new ObjectId(stationId),
     status: 'confirmed',
-    start: { $lt: body.end },
-    end: { $gt: body.start },
-  });
+    start: { $lt: end },
+    end: { $gt: start },
+  };
+}
+
+async function checkOverlap(station: Station, body: CreateReservation): Promise<void> {
+  const conflict = await reservations.findOne(overlapFilter(station.id, body.start, body.end));
   if (conflict) {
     throw new ConflictError(
-      `Créneau déjà réservé : une réservation occupe la borne du ${conflict.start.toISOString()} au ${conflict.end.toISOString()}`,
+      `Créneau déjà réservé : il chevauche une autre réservation de la borne ${station.code}`,
     );
   }
+}
+
+/** Même requête que checkOverlap : la disponibilité affichée et le refus en 409 disent la même chose. */
+export async function getAvailability(
+  stationId: string,
+  period: { from: Date; to: Date },
+): Promise<Availability> {
+  await getStation(stationId);
+  const docs = await reservations
+    .find(overlapFilter(stationId, period.from, period.to))
+    .sort({ start: 1, _id: 1 })
+    .toArray();
+  return { available: docs.length === 0, conflicts: docs.map(toReservation) };
 }
 
 export async function createReservation(
@@ -82,14 +100,13 @@ export async function createReservation(
   body: CreateReservation,
 ): Promise<Reservation> {
   const station = await getStation(stationId);
-  const stationObjectId = new ObjectId(stationId);
   checkConnector(station, body);
   checkDuration(station, body);
-  await checkOverlap(stationObjectId, body);
+  await checkOverlap(station, body);
 
   const doc: ReservationDoc = {
     ...body,
-    stationId: stationObjectId,
+    stationId: new ObjectId(stationId),
     status: 'confirmed',
     createdAt: new Date(),
     cancelledAt: null,

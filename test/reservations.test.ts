@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { closeDb, connectDb } from '../src/db/client';
 import { ConflictError, NotFoundError, UnprocessableError } from '../src/errors';
-import { cancelReservation, createReservation } from '../src/services/reservations';
+import { cancelReservation, createReservation, getAvailability } from '../src/services/reservations';
 import { createStation } from '../src/services/stations';
-import { clearDb, reservationBody, stationBody } from './helpers';
+import { at, clearDb, reservationBody, stationBody } from './helpers';
 
 beforeAll(connectDb);
 beforeEach(clearDb);
@@ -52,6 +52,20 @@ describe('chevauchement', () => {
     await expect(
       createReservation(stationId, reservationBody('09:00', '11:00')),
     ).resolves.toMatchObject({ status: 'confirmed' });
+  });
+
+  it('annonce une période occupée, avec la réservation qui la bloque', async () => {
+    await expect(getAvailability(stationId, { from: at('10:00'), to: at('12:00') })).resolves.toMatchObject({
+      available: false,
+      conflicts: [{ id: existingId }],
+    });
+  });
+
+  it('annonce une période libre bord à bord', async () => {
+    await expect(getAvailability(stationId, { from: at('11:00'), to: at('12:00') })).resolves.toEqual({
+      available: true,
+      conflicts: [],
+    });
   });
 
   it('refuse une borne inconnue', async () => {

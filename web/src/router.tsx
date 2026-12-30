@@ -1,0 +1,25 @@
+import { createRouter } from '@tanstack/react-router'
+import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query'
+import { getContext } from './integrations/tanstack-query/root-provider'
+import { routeTree } from './routeTree.gen'
+
+export function getRouter() {
+  const context = getContext()
+
+  const router = createRouter({
+    routeTree,
+    context,
+    scrollRestoration: true,
+    defaultNotFoundComponent: () => <p className="message">Cette page n'existe pas.</p>,
+  })
+
+  setupRouterSsrQueryIntegration({ router, queryClient: context.queryClient })
+
+  return router
+}
+
+declare module '@tanstack/react-router' {
+  interface Register {
+    router: ReturnType<typeof getRouter>
+  }
+}
